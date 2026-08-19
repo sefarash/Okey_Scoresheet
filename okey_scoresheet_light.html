@@ -4,354 +4,401 @@
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Okey Scoresheet</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { background: #f4f4f8; min-height: 100vh; padding: 1.5rem; color: #1a1a2e; font-family: system-ui, sans-serif; }
-    .header { text-align: center; margin-bottom: 1.5rem; }
-    .header h1 { font-size: 22px; font-weight: 500; color: #1a1a2e; letter-spacing: 0.5px; }
-    .header p { font-size: 13px; color: #8888aa; margin-top: 4px; }
-    .setup-screen { max-width: 480px; margin: 0 auto; }
-    .setup-card { background: #ffffff; border: 0.5px solid #d8d8e8; border-radius: 14px; padding: 1.5rem; margin-bottom: 1rem; }
-    .setup-card h2 { font-size: 15px; font-weight: 500; color: #555570; margin-bottom: 1rem; }
-    .player-inputs { display: grid; gap: 10px; }
+    html, body { background: #eef0f6; }
+    body { min-height: 100vh; color: #1a1a2e; font-family: 'Space Grotesk', system-ui, sans-serif; display: flex; justify-content: center; padding: 16px 12px 32px; }
+    input, button { font-family: 'Space Grotesk', system-ui, sans-serif; }
+    .app { width: 100%; max-width: 430px; display: flex; flex-direction: column; gap: 12px; }
+    .card { background: #ffffff; border: 1px solid #dfe1ee; border-radius: 18px; box-shadow: 0 2px 10px rgba(26,26,46,0.05); }
+
+    /* ---- Setup ---- */
+    .setup-header { text-align: center; padding: 24px 0 8px; }
+    .setup-header h1 { font-size: 26px; font-weight: 700; letter-spacing: -0.5px; }
+    .setup-header p { font-size: 13px; color: #8888aa; margin-top: 4px; }
+    .setup-card { padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+    .setup-card h2 { font-size: 14px; font-weight: 600; color: #555570; }
     .player-input-row { display: flex; align-items: center; gap: 10px; }
-    .player-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
-    .player-input-row input { flex: 1; background: #f8f8fc; border: 0.5px solid #d0d0e0; border-radius: 8px; padding: 8px 12px; color: #1a1a2e; font-size: 14px; outline: none; }
+    .player-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+    .player-input-row input { flex: 1; background: #f6f7fb; border: 1px solid #d6d8e8; border-radius: 10px; padding: 12px 14px; font-size: 16px; outline: none; min-height: 44px; }
     .player-input-row input:focus { border-color: #6c63ff; }
-    .game-screen { display: none; }
-    .scoreboard { background: #ffffff; border: 0.5px solid #d8d8e8; border-radius: 14px; overflow: hidden; margin-bottom: 1rem; }
-    .score-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
-    .score-table th { padding: 8px 6px; font-size: 12px; font-weight: 500; color: #8888aa; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 0.5px solid #e4e4f0; text-align: center; background: #f8f8fc; }
-    .score-table th.round-col { width: 44px; }
-    .score-table td { padding: 7px 8px; font-size: 13px; color: #44445a; border-bottom: 0.5px solid #ececf4; text-align: center; vertical-align: middle; }
-    .score-table tr:last-child td { border-bottom: none; }
-    .score-table td.round-num { color: #b0b0c8; font-size: 11px; }
-    .score-table td.editable { cursor: pointer; border-radius: 4px; transition: background 0.15s; }
-    .score-table td.editable:hover { background: #f0f0f8; }
-    .score-table td.bonus { color: #d63a8a; }
-    .totals-row td { background: #f0f0f8; font-weight: 500; font-size: 14px; color: #1a1a2e; border-top: 1px solid #d8d8e8; padding: 10px 8px; }
-    .totals-row td.leader { color: #16a34a; }
-    .totals-row td.label { color: #8888aa; font-size: 11px; text-align: left; padding-left: 10px; }
-    .player-header { display: flex; flex-direction: column; align-items: center; gap: 3px; }
-    .name-box { display: inline-block; padding: 4px 8px; border-radius: 7px; border: 1.5px solid transparent; transition: background 0.2s, border-color 0.2s; }
-    .name-box .name { font-size: 13px; font-weight: 500; color: #333355; cursor: pointer; display: block; }
-    .name-box .name:hover { color: #6c63ff; }
-    .name-box.active-p0 { background: rgba(108,99,255,0.12); border-color: #6c63ff; }
-    .name-box.active-p0 .name { color: #5248cc; }
-    .name-box.active-p1 { background: rgba(234,88,12,0.12); border-color: #ea580c; }
-    .name-box.active-p1 .name { color: #c2510e; }
-    .name-box.active-p2 { background: rgba(6,182,212,0.12); border-color: #06b6d4; }
-    .name-box.active-p2 .name { color: #0891b2; }
-    .name-box.active-p3 { background: rgba(219,39,119,0.12); border-color: #db2777; }
-    .name-box.active-p3 .name { color: #be185d; }
-    .crown { font-size: 13px; display: none; }
-    .crown.visible { display: inline; }
-    .entry-panel { background: #ffffff; border: 0.5px solid #d8d8e8; border-radius: 14px; padding: 1.25rem; margin-bottom: 1rem; }
-    .entry-panel h3 { font-size: 13px; font-weight: 500; color: #666688; margin-bottom: 1rem; }
-    .player-select-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 1rem; }
-    .player-btn { padding: 8px 4px; border: 0.5px solid #d0d0e0; border-radius: 8px; background: #f8f8fc; font-size: 12px; cursor: pointer; text-align: center; transition: all 0.15s; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .player-btn.active { border-color: currentColor; font-weight: 500; background: #fff; }
-    .score-input-row { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; }
-    .score-input-row input { flex: 1; background: #f8f8fc; border: 0.5px solid #d0d0e0; border-radius: 8px; padding: 9px 12px; color: #1a1a2e; font-size: 15px; outline: none; text-align: center; }
-    .score-input-row input:focus { border-color: #6c63ff; }
-    .quick-section { margin-bottom: 10px; }
-    .quick-label { font-size: 11px; color: #555570; font-weight: 500; margin-bottom: 8px; letter-spacing: 0.4px; text-transform: uppercase; }
-    .quick-row { display: flex; gap: 8px; flex-wrap: wrap; }
-    .divider { height: 0.5px; background: #e4e4f0; margin: 12px 0; }
-    .inline-input { width: 100%; background: #fff; border: 1px solid #6c63ff; border-radius: 4px; color: #1a1a2e; font-size: 13px; text-align: center; padding: 2px 4px; outline: none; }
-    .controls-row { display: flex; gap: 8px; justify-content: flex-end; }
-    .dot-p1 { background: #6c63ff; } .dot-p2 { background: #ea580c; } .dot-p3 { background: #06b6d4; } .dot-p4 { background: #db2777; }
-    .col-p1 { color: #6c63ff !important; border-color: #6c63ff !important; }
-    .col-p2 { color: #ea580c !important; border-color: #ea580c !important; }
-    .col-p3 { color: #06b6d4 !important; border-color: #06b6d4 !important; }
-    .col-p4 { color: #db2777 !important; border-color: #db2777 !important; }
+    .start-btn { width: 100%; padding: 15px; border-radius: 12px; font-size: 16px; font-weight: 600; cursor: pointer; border: none; background: #1a1a2e; color: #ffffff; min-height: 50px; margin-top: 4px; }
+    .start-btn:active { background: #33335a; }
+    .setup-hint { font-size: 12px; color: #a0a0b8; text-align: center; }
+
+    /* ---- Game top bar ---- */
+    #gameScreen { display: none; flex-direction: column; gap: 12px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 2px 2px 0; }
+    .topbar .title { font-size: 17px; font-weight: 700; }
+    .topbar .title span { font-weight: 400; color: #8888aa; font-size: 13px; }
+    .topbar .actions { display: flex; gap: 8px; }
+    .topbar button { padding: 8px 14px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer; border: 1px solid #d6d8e8; background: #ffffff; min-height: 40px; }
+    #undoBtn { color: #c0c2d4; }
+    #undoBtn.enabled { color: #1a1a2e; }
+    #resetBtn { color: #8888aa; }
+
+    /* ---- Player cards ---- */
+    .cards-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .p-card { background: #ffffff; border: 2px solid #dfe1ee; border-radius: 14px; padding: 10px 6px; text-align: center; cursor: pointer; position: relative; min-height: 44px; }
+    .p-card .lead-badge { position: absolute; top: -9px; left: 50%; transform: translateX(-50%); background: #16a34a; color: #fff; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 99px; white-space: nowrap; }
+    .p-card .p-name { font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .p-card .p-total { font-size: 20px; font-weight: 700; margin-top: 2px; color: #1a1a2e; }
+    .p-card .p-total.leader { color: #16a34a; }
+    .p-card .name-input { width: 100%; background: #fff; border-radius: 6px; font-size: 12px; padding: 3px 4px; outline: none; text-align: center; border: 1px solid #6c63ff; }
+
+    /* ---- Entry panel ---- */
+    .entry-panel { padding: 16px; }
+    .entry-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 10px; }
+    .entry-head .label { font-size: 13px; font-weight: 600; color: #555570; }
+    .entry-head .hint { font-size: 12px; color: #a0a0b8; }
+    #bufInput { width: 100%; background: #f6f7fb; border: 1px solid #d6d8e8; border-radius: 12px; padding: 10px 14px; font-size: 30px; font-weight: 700; text-align: right; color: #1a1a2e; min-height: 48px; line-height: 1.1; outline: none; }
+    #bufInput:focus { border-color: #6c63ff; }
+    #bufInput.neg { color: #d63a8a; }
+    .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+    .keypad button { padding: 0; height: 52px; border-radius: 12px; font-size: 20px; font-weight: 600; cursor: pointer; border: 1px solid #d6d8e8; background: #f6f7fb; color: #1a1a2e; }
+    .keypad button:active { background: #e6e8f4; }
+    .keypad button.key-sign { background: #ffffff; color: #d63a8a; }
+    .keypad button.key-del { background: #ffffff; color: #8888aa; }
+    #addBtn { width: 100%; margin-top: 10px; padding: 15px; border-radius: 12px; font-size: 16px; font-weight: 700; cursor: pointer; border: none; background: #c0c2d4; color: #ffffff; min-height: 52px; }
+    #addBtn.enabled { background: #1a1a2e; }
+    .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
+    .chips button { flex: 1; min-width: 60px; padding: 10px 4px; border-radius: 10px; font-size: 14px; font-weight: 600; cursor: pointer; border: 1px solid #d6d8e8; background: #ffffff; color: #555570; min-height: 44px; }
+    .chips button.neg { border-color: #f0b8d4; color: #d63a8a; }
+    .entry-footnote { font-size: 11px; color: #a0a0b8; margin-top: 8px; text-align: center; }
+
+    /* ---- History ---- */
+    .history-card { overflow: hidden; }
+    .h-header { display: grid; grid-template-columns: 36px repeat(4, 1fr); background: #f6f7fb; border-bottom: 1px solid #e4e6f2; }
+    .h-header .rnd { padding: 9px 4px; font-size: 11px; font-weight: 600; color: #8888aa; text-align: center; }
+    .h-header .h-name { padding: 9px 2px; font-size: 11px; font-weight: 700; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .h-row { display: grid; grid-template-columns: 36px repeat(4, 1fr); border-bottom: 1px solid #f0f1f8; }
+    .h-row .rnd { padding: 11px 4px; font-size: 12px; color: #b0b0c8; text-align: center; }
+    .h-cell { padding: 11px 2px; font-size: 15px; font-weight: 600; text-align: center; cursor: pointer; border-radius: 8px; }
+    .history-footnote { padding: 10px 12px; font-size: 12px; color: #a0a0b8; text-align: center; }
   </style>
 </head>
 <body>
+<div class="app">
 
-  <div class="header">
-    <h1>Okey Scoresheet</h1>
-    <p>Lowest score wins</p>
-  </div>
-
-  <div class="setup-screen" id="setupScreen">
-    <div class="setup-card">
-      <h2>Enter player names to start</h2>
-      <div class="player-inputs">
-        <div class="player-input-row"><div class="player-dot dot-p1"></div><input id="n1" placeholder="Player 1" oninput="checkReady()" maxlength="14"/></div>
-        <div class="player-input-row"><div class="player-dot dot-p2"></div><input id="n2" placeholder="Player 2" oninput="checkReady()" maxlength="14"/></div>
-        <div class="player-input-row"><div class="player-dot dot-p3"></div><input id="n3" placeholder="Player 3" oninput="checkReady()" maxlength="14"/></div>
-        <div class="player-input-row"><div class="player-dot dot-p4"></div><input id="n4" placeholder="Player 4" oninput="checkReady()" maxlength="14"/></div>
-      </div>
-      <div id="startBtnWrap" style="margin-top:0.5rem;"></div>
+  <!-- Setup screen -->
+  <div id="setupScreen" style="display:flex;flex-direction:column;gap:12px;">
+    <div class="setup-header">
+      <h1>Okey Scoresheet</h1>
+      <p>Lowest score wins</p>
+    </div>
+    <div class="card setup-card">
+      <h2>Who's playing?</h2>
+      <div class="player-input-row"><div class="player-dot" style="background:#6c63ff"></div><input id="n0" placeholder="Player 1" maxlength="14"/></div>
+      <div class="player-input-row"><div class="player-dot" style="background:#ea580c"></div><input id="n1" placeholder="Player 2" maxlength="14"/></div>
+      <div class="player-input-row"><div class="player-dot" style="background:#0891b2"></div><input id="n2" placeholder="Player 3" maxlength="14"/></div>
+      <div class="player-input-row"><div class="player-dot" style="background:#db2777"></div><input id="n3" placeholder="Player 4" maxlength="14"/></div>
+      <button class="start-btn" onclick="startGame()">Start game</button>
+      <div class="setup-hint">Empty fields become Player 1–4 — rename anytime by tapping a name</div>
     </div>
   </div>
 
-  <div class="game-screen" id="gameScreen">
-    <div class="scoreboard">
-      <table class="score-table">
-        <thead>
-          <tr>
-            <th class="round-col">#</th>
-            <th><div class="player-header"><span class="crown" id="crown0">&#9733;</span><div class="name-box" id="namebox0"><span class="name" id="hname0" onclick="editName(0)"></span></div></div></th>
-            <th><div class="player-header"><span class="crown" id="crown1">&#9733;</span><div class="name-box" id="namebox1"><span class="name" id="hname1" onclick="editName(1)"></span></div></div></th>
-            <th><div class="player-header"><span class="crown" id="crown2">&#9733;</span><div class="name-box" id="namebox2"><span class="name" id="hname2" onclick="editName(2)"></span></div></div></th>
-            <th><div class="player-header"><span class="crown" id="crown3">&#9733;</span><div class="name-box" id="namebox3"><span class="name" id="hname3" onclick="editName(3)"></span></div></div></th>
-          </tr>
-        </thead>
-        <tbody id="scoreBody"></tbody>
-        <tfoot>
-          <tr class="totals-row">
-            <td class="label">Total</td>
-            <td id="tot0">0</td><td id="tot1">0</td><td id="tot2">0</td><td id="tot3">0</td>
-          </tr>
-        </tfoot>
-      </table>
-    </div>
-
-    <div class="entry-panel">
-      <h3>Add score for round <span id="roundLabel">1</span></h3>
-      <div class="player-select-row">
-        <button class="player-btn col-p1" id="pbtn0" onclick="selectPlayer(0)"></button>
-        <button class="player-btn col-p2" id="pbtn1" onclick="selectPlayer(1)"></button>
-        <button class="player-btn col-p3" id="pbtn2" onclick="selectPlayer(2)"></button>
-        <button class="player-btn col-p4" id="pbtn3" onclick="selectPlayer(3)"></button>
-      </div>
-      <div class="score-input-row">
-        <input type="number" id="scoreInput" placeholder="Enter score" min="0" onkeydown="if(event.key==='Enter') addScore()"/>
-        <div id="addBtnWrap"></div>
-      </div>
-      <div class="quick-section">
-        <div class="quick-label">Bonus (negative)</div>
-        <div class="quick-row" id="bonusRow"></div>
-      </div>
-      <div class="divider"></div>
-      <div class="quick-section">
-        <div class="quick-label">Quick positive</div>
-        <div class="quick-row" id="posRow"></div>
+  <!-- Game screen -->
+  <div id="gameScreen">
+    <div class="topbar">
+      <div class="title">Okey <span>· lowest wins</span></div>
+      <div class="actions">
+        <button id="undoBtn" onclick="undo()">↺ Undo</button>
+        <button id="resetBtn" onclick="resetGame()">New game</button>
       </div>
     </div>
 
-    <div class="controls-row" id="resetWrap"></div>
+    <div class="cards-grid" id="cardsGrid"></div>
+
+    <div class="card entry-panel">
+      <div class="entry-head">
+        <div class="label" id="entryLabel">Round 1</div>
+        <div class="hint">tap a player card to switch</div>
+      </div>
+      <input id="bufInput" inputmode="numeric" placeholder="0" oninput="onBufInput(event)" onkeydown="onBufKey(event)"/>
+      <div class="keypad" id="keypad"></div>
+      <button id="addBtn" onclick="addScore()">Add score</button>
+      <div class="chips" id="chips"></div>
+      <div class="entry-footnote">Quick buttons enter the score instantly</div>
+    </div>
+
+    <div class="card history-card">
+      <div class="h-header" id="historyHeader"></div>
+      <div id="historyRows"></div>
+      <div class="history-footnote">Tap any score to correct it</div>
+    </div>
   </div>
 
-  <script>
-    let players = ['','','',''];
-    let rounds = [];
-    let currentRound = 0;
-    let selectedPlayer = 0;
+</div>
 
-    const BASE = 'display:inline-block;padding:8px 16px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;border:2px solid #111111;background:#ffffff;color:#111111;';
+<script>
+  const COLORS = ['#6c63ff', '#ea580c', '#0891b2', '#db2777'];
+  const BGS = ['rgba(108,99,255,0.10)', 'rgba(234,88,12,0.10)', 'rgba(8,145,178,0.10)', 'rgba(219,39,119,0.10)'];
 
-    function makeBtn(label, onClick) {
-      const b = document.createElement('button');
-      b.textContent = label;
-      b.setAttribute('style', BASE);
-      b.addEventListener('mouseenter', () => b.setAttribute('style', BASE + 'background:#111111;color:#ffffff;'));
-      b.addEventListener('mouseleave', () => b.setAttribute('style', BASE));
-      b.addEventListener('click', onClick);
-      return b;
+  let names = ['', '', '', ''];
+  let rounds = [];
+  let cur = { r: 0, p: 0 };
+  let buf = '';
+  let history = [];
+  let editingName = -1;
+
+  function playerName(i) { return names[i].trim() || 'Player ' + (i + 1); }
+
+  function totals() {
+    const t = [0, 0, 0, 0];
+    rounds.forEach(row => row.forEach((v, i) => { if (v !== null) t[i] += v; }));
+    return t;
+  }
+
+  function hasAnyScore() { return rounds.some(row => row.some(v => v !== null)); }
+
+  function startGame() {
+    names = [0, 1, 2, 3].map(i => document.getElementById('n' + i).value.trim());
+    rounds = [[null, null, null, null]];
+    cur = { r: 0, p: 0 };
+    buf = '';
+    history = [];
+    document.getElementById('setupScreen').style.display = 'none';
+    document.getElementById('gameScreen').style.display = 'flex';
+    renderAll();
+  }
+
+  function resetGame() {
+    if (!confirm('Start a new game? All scores will be lost.')) return;
+    rounds = []; history = []; buf = ''; cur = { r: 0, p: 0 }; editingName = -1;
+    document.getElementById('gameScreen').style.display = 'none';
+    document.getElementById('setupScreen').style.display = 'flex';
+  }
+
+  function commit(val) {
+    history.push({ r: cur.r, p: cur.p, prev: rounds[cur.r][cur.p] });
+    rounds[cur.r][cur.p] = val;
+    let nr = -1, np = -1;
+    outer: for (let ri = 0; ri < rounds.length; ri++) {
+      for (let pi = 0; pi < 4; pi++) {
+        if (rounds[ri][pi] === null) { nr = ri; np = pi; break outer; }
+      }
     }
+    if (nr === -1) { rounds.push([null, null, null, null]); nr = rounds.length - 1; np = 0; }
+    cur = { r: nr, p: np };
+    buf = '';
+    renderAll();
+  }
 
-    function buildAddBtn() {
-      const wrap = document.getElementById('addBtnWrap');
-      wrap.innerHTML = '';
-      const b = document.createElement('button');
-      b.textContent = 'Add';
-      b.setAttribute('style', 'padding:9px 18px;border-radius:8px;font-size:14px;font-weight:500;cursor:pointer;border:2px solid #111111;background:#111111;color:#ffffff;white-space:nowrap;');
-      b.addEventListener('click', addScore);
-      wrap.appendChild(b);
-    }
+  function undo() {
+    if (!history.length) return;
+    const last = history.pop();
+    rounds[last.r][last.p] = last.prev;
+    while (rounds.length > 1 && rounds[rounds.length - 1].every(v => v === null)) rounds.pop();
+    cur = { r: Math.min(last.r, rounds.length - 1), p: last.p };
+    buf = '';
+    renderAll();
+  }
 
-    function buildResetBtn() {
-      const wrap = document.getElementById('resetWrap');
-      wrap.innerHTML = '';
-      wrap.appendChild(makeBtn('Reset game', resetGame));
-    }
+  function press(d) {
+    if (buf.replace('-', '').length >= 5) return;
+    buf += d;
+    renderEntry();
+  }
 
-    function buildQuickBtns() {
-      const bonusRow = document.getElementById('bonusRow');
-      bonusRow.innerHTML = '';
-      [-101,-202,-404].forEach(v => bonusRow.appendChild(makeBtn(''+v, () => applyQuick(v))));
-      const posRow = document.getElementById('posRow');
-      posRow.innerHTML = '';
-      [202,404,808].forEach(v => posRow.appendChild(makeBtn('+'+v, () => applyQuick(v))));
-    }
+  function toggleSign() {
+    buf = buf.startsWith('-') ? buf.slice(1) : '-' + buf;
+    renderEntry();
+  }
 
-    function buildStartBtn(enabled) {
-      const wrap = document.getElementById('startBtnWrap');
-      wrap.innerHTML = '';
-      const b = document.createElement('button');
-      b.textContent = 'Start Game';
-      b.disabled = !enabled;
-      if (enabled) {
-        b.setAttribute('style', 'width:100%;padding:12px;border-radius:10px;font-size:15px;font-weight:500;cursor:pointer;border:2px solid #111111;background:#111111;color:#ffffff;display:block;');
-        b.addEventListener('mouseenter', () => b.setAttribute('style','width:100%;padding:12px;border-radius:10px;font-size:15px;font-weight:500;cursor:pointer;border:2px solid #333355;background:#333355;color:#ffffff;display:block;'));
-        b.addEventListener('mouseleave', () => b.setAttribute('style','width:100%;padding:12px;border-radius:10px;font-size:15px;font-weight:500;cursor:pointer;border:2px solid #111111;background:#111111;color:#ffffff;display:block;'));
-        b.addEventListener('click', startGame);
+  function backspace() {
+    buf = buf.slice(0, -1);
+    renderEntry();
+  }
+
+  function onBufInput(e) {
+    let t = e.target.value.replace(/[^0-9-]/g, '');
+    buf = (t.startsWith('-') ? '-' : '') + t.replace(/-/g, '').slice(0, 5);
+    renderEntry();
+  }
+
+  function onBufKey(e) {
+    if (e.key === 'Enter') addScore();
+  }
+
+  function addScore() {
+    const v = parseInt(buf, 10);
+    if (!isNaN(v)) commit(v);
+  }
+
+  function selectPlayer(i) {
+    if (editingName !== -1) return;
+    cur = { r: cur.r, p: i };
+    buf = '';
+    renderAll();
+  }
+
+  function selectCell(ri, pi) {
+    cur = { r: ri, p: pi };
+    buf = rounds[ri][pi] === null ? '' : String(rounds[ri][pi]);
+    renderAll();
+  }
+
+  function startNameEdit(e, i) {
+    e.stopPropagation();
+    editingName = i;
+    renderCards();
+    const inp = document.getElementById('nameInput' + i);
+    if (inp) { inp.focus(); inp.select(); }
+  }
+
+  function commitName(i, value) {
+    names[i] = value.trim() || playerName(i);
+    editingName = -1;
+    renderAll();
+  }
+
+  /* ---- Rendering ---- */
+
+  function renderAll() {
+    renderCards();
+    renderEntry();
+    renderHistory();
+    document.getElementById('undoBtn').classList.toggle('enabled', history.length > 0);
+  }
+
+  function renderCards() {
+    const grid = document.getElementById('cardsGrid');
+    grid.innerHTML = '';
+    const t = totals();
+    const best = Math.min(...t);
+    const showLead = hasAnyScore();
+    for (let i = 0; i < 4; i++) {
+      const card = document.createElement('div');
+      card.className = 'p-card';
+      const selected = cur.p === i;
+      card.style.background = selected ? BGS[i] : '#ffffff';
+      card.style.borderColor = selected ? COLORS[i] : '#dfe1ee';
+      card.onclick = () => selectPlayer(i);
+
+      if (showLead && t[i] === best) {
+        const badge = document.createElement('div');
+        badge.className = 'lead-badge';
+        badge.textContent = '★ LEAD';
+        card.appendChild(badge);
+      }
+
+      if (editingName === i) {
+        const inp = document.createElement('input');
+        inp.id = 'nameInput' + i;
+        inp.className = 'name-input';
+        inp.maxLength = 14;
+        inp.value = playerName(i);
+        inp.style.borderColor = COLORS[i];
+        inp.onclick = (e) => e.stopPropagation();
+        inp.onblur = () => commitName(i, inp.value);
+        inp.onkeydown = (e) => { if (e.key === 'Enter') inp.blur(); };
+        card.appendChild(inp);
       } else {
-        b.setAttribute('style', 'width:100%;padding:12px;border-radius:10px;font-size:15px;font-weight:500;cursor:not-allowed;border:2px solid #9090a8;background:#9090a8;color:#e0e0ea;display:block;');
+        const nameEl = document.createElement('div');
+        nameEl.className = 'p-name';
+        nameEl.style.color = COLORS[i];
+        nameEl.textContent = playerName(i) + ' ✎';
+        nameEl.onclick = (e) => startNameEdit(e, i);
+        card.appendChild(nameEl);
       }
-      wrap.appendChild(b);
+
+      const totalEl = document.createElement('div');
+      totalEl.className = 'p-total' + (showLead && t[i] === best ? ' leader' : '');
+      totalEl.textContent = t[i];
+      card.appendChild(totalEl);
+      grid.appendChild(card);
+    }
+  }
+
+  function renderEntry() {
+    document.getElementById('entryLabel').textContent = 'Round ' + (cur.r + 1) + ' — ' + playerName(cur.p);
+    const input = document.getElementById('bufInput');
+    if (input.value !== buf) input.value = buf;
+    input.classList.toggle('neg', buf.startsWith('-'));
+    const canAdd = !isNaN(parseInt(buf, 10));
+    const editingExisting = rounds.length && rounds[cur.r][cur.p] !== null;
+    const addBtn = document.getElementById('addBtn');
+    addBtn.classList.toggle('enabled', canAdd);
+    addBtn.textContent = editingExisting ? 'Save correction' : 'Add score';
+  }
+
+  function renderHistory() {
+    const header = document.getElementById('historyHeader');
+    header.innerHTML = '';
+    const rnd = document.createElement('div');
+    rnd.className = 'rnd';
+    rnd.textContent = 'RND';
+    header.appendChild(rnd);
+    for (let i = 0; i < 4; i++) {
+      const h = document.createElement('div');
+      h.className = 'h-name';
+      h.style.color = COLORS[i];
+      h.textContent = playerName(i);
+      header.appendChild(h);
     }
 
-    buildStartBtn(false);
-
-    function checkReady() {
-      const filled = [1,2,3,4].every(i => document.getElementById('n'+i).value.trim().length > 0);
-      buildStartBtn(filled);
-    }
-
-    function startGame() {
-      players = [1,2,3,4].map(i => document.getElementById('n'+i).value.trim());
-      document.getElementById('setupScreen').style.display = 'none';
-      document.getElementById('gameScreen').style.display = 'block';
-      renderHeaders();
-      buildAddBtn();
-      buildQuickBtns();
-      buildResetBtn();
-      addRound();
-      selectPlayer(0);
-    }
-
-    function renderHeaders() {
-      players.forEach((p,i) => {
-        document.getElementById('hname'+i).textContent = p;
-        document.getElementById('pbtn'+i).textContent = p;
+    const rowsEl = document.getElementById('historyRows');
+    rowsEl.innerHTML = '';
+    rounds.forEach((row, ri) => {
+      const rowEl = document.createElement('div');
+      rowEl.className = 'h-row';
+      const num = document.createElement('div');
+      num.className = 'rnd';
+      num.textContent = ri + 1;
+      rowEl.appendChild(num);
+      row.forEach((v, pi) => {
+        const cell = document.createElement('div');
+        cell.className = 'h-cell';
+        cell.textContent = v === null ? '·' : String(v);
+        cell.style.color = v === null ? '#c8c8da' : (v < 0 ? '#d63a8a' : '#33334a');
+        cell.style.background = (cur.r === ri && cur.p === pi) ? BGS[pi] : 'transparent';
+        cell.onclick = () => selectCell(ri, pi);
+        rowEl.appendChild(cell);
       });
-    }
+      rowsEl.appendChild(rowEl);
+    });
+  }
 
-    function addRound() {
-      rounds.push([null,null,null,null]);
-      currentRound = rounds.length - 1;
-      renderTable();
-      updateRoundLabel();
-    }
+  function buildKeypad() {
+    const pad = document.getElementById('keypad');
+    ['1','2','3','4','5','6','7','8','9'].forEach(d => {
+      const b = document.createElement('button');
+      b.textContent = d;
+      b.onclick = () => press(d);
+      pad.appendChild(b);
+    });
+    const sign = document.createElement('button');
+    sign.className = 'key-sign';
+    sign.textContent = '+/−';
+    sign.onclick = toggleSign;
+    pad.appendChild(sign);
+    const zero = document.createElement('button');
+    zero.textContent = '0';
+    zero.onclick = () => press('0');
+    pad.appendChild(zero);
+    const del = document.createElement('button');
+    del.className = 'key-del';
+    del.textContent = '⌫';
+    del.onclick = backspace;
+    pad.appendChild(del);
+  }
 
-    function renderTable() {
-      const tbody = document.getElementById('scoreBody');
-      tbody.innerHTML = '';
-      rounds.forEach((row, ri) => {
-        const tr = document.createElement('tr');
-        const numTd = document.createElement('td');
-        numTd.className = 'round-num';
-        numTd.textContent = ri + 1;
-        tr.appendChild(numTd);
-        players.forEach((p, pi) => {
-          const td = document.createElement('td');
-          const v = row[pi];
-          td.className = 'editable' + (v !== null && v < 0 ? ' bonus' : '');
-          td.textContent = v !== null ? v : '–';
-          td.onclick = () => startInlineEdit(ri, pi, td);
-          tr.appendChild(td);
-        });
-        tbody.appendChild(tr);
-      });
-      updateTotals();
-    }
+  function buildChips() {
+    const chips = document.getElementById('chips');
+    [-101, -202, -404, 202, 404, 808].forEach(v => {
+      const b = document.createElement('button');
+      b.textContent = (v > 0 ? '+' : '') + v;
+      if (v < 0) b.className = 'neg';
+      b.onclick = () => commit(v);
+      chips.appendChild(b);
+    });
+  }
 
-    function updateTotals() {
-      const totals = [0,0,0,0];
-      rounds.forEach(row => row.forEach((v,i) => { if(v !== null) totals[i] += v; }));
-      const minTotal = Math.min(...totals);
-      players.forEach((_,i) => {
-        const el = document.getElementById('tot'+i);
-        el.textContent = totals[i];
-        el.className = totals[i] === minTotal ? 'leader' : '';
-        document.getElementById('crown'+i).classList.toggle('visible', totals[i] === minTotal);
-      });
-    }
-
-    function updateRoundLabel() {
-      document.getElementById('roundLabel').textContent = currentRound + 1;
-    }
-
-    function selectPlayer(i) {
-      selectedPlayer = i;
-      document.querySelectorAll('.player-btn').forEach((b,j) => b.classList.toggle('active', j === i));
-      [0,1,2,3].forEach(j => {
-        const box = document.getElementById('namebox'+j);
-        box.className = 'name-box' + (j === i ? ' active-p'+j : '');
-      });
-      document.getElementById('scoreInput').focus();
-    }
-
-    function advanceAfterEntry() {
-      const next = rounds[currentRound].findIndex(v => v === null);
-      if (next === -1) { addRound(); selectPlayer(0); }
-      else { selectPlayer(next); }
-      document.getElementById('scoreInput').focus();
-    }
-
-    function addScore() {
-      const input = document.getElementById('scoreInput');
-      const val = parseInt(input.value);
-      if (isNaN(val) || val < 0) { input.value = ''; return; }
-      rounds[currentRound][selectedPlayer] = val;
-      input.value = '';
-      renderTable();
-      advanceAfterEntry();
-    }
-
-    function applyQuick(val) {
-      rounds[currentRound][selectedPlayer] = val;
-      document.getElementById('scoreInput').value = '';
-      renderTable();
-      advanceAfterEntry();
-    }
-
-    function startInlineEdit(ri, pi, td) {
-      const current = rounds[ri][pi];
-      const input = document.createElement('input');
-      input.type = 'number';
-      input.className = 'inline-input';
-      input.value = current !== null ? current : '';
-      td.textContent = '';
-      td.appendChild(input);
-      input.focus(); input.select();
-      function commit() {
-        const raw = input.value.trim();
-        rounds[ri][pi] = raw === '' ? null : parseInt(raw);
-        renderTable();
-      }
-      input.addEventListener('blur', commit);
-      input.addEventListener('keydown', e => {
-        if (e.key === 'Enter') { e.preventDefault(); input.blur(); }
-        if (e.key === 'Escape') { input.removeEventListener('blur', commit); renderTable(); }
-      });
-    }
-
-    function editName(i) {
-      const el = document.getElementById('hname'+i);
-      const current = players[i];
-      const inp = document.createElement('input');
-      inp.value = current;
-      inp.style.cssText = 'background:#f8f8fc;border:1px solid #6c63ff;border-radius:4px;color:#1a1a2e;font-size:12px;width:70px;padding:2px 4px;outline:none;text-align:center;';
-      el.replaceWith(inp);
-      inp.focus(); inp.select();
-      function save() {
-        const v = inp.value.trim() || current;
-        players[i] = v;
-        const span = document.createElement('span');
-        span.className = 'name';
-        span.textContent = v;
-        span.onclick = () => editName(i);
-        inp.replaceWith(span);
-        document.getElementById('pbtn'+i).textContent = v;
-      }
-      inp.addEventListener('blur', save);
-      inp.addEventListener('keydown', e => { if(e.key==='Enter') inp.blur(); });
-    }
-
-    function resetGame() {
-      if (!confirm('Reset the game? All scores will be lost.')) return;
-      rounds = []; players = ['','','',''];
-      document.getElementById('gameScreen').style.display = 'none';
-      document.getElementById('setupScreen').style.display = 'block';
-      [1,2,3,4].forEach(i => document.getElementById('n'+i).value = '');
-      buildStartBtn(false);
-      document.getElementById('scoreBody').innerHTML = '';
-    }
-  </script>
+  buildKeypad();
+  buildChips();
+</script>
 </body>
 </html>
