@@ -4,6 +4,13 @@
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Okey Scoresheet</title>
+  <meta name="theme-color" content="#eef0f6"/>
+  <link rel="manifest" href="manifest.webmanifest"/>
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+  <meta name="apple-mobile-web-app-title" content="Okey"/>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -146,6 +153,30 @@
 
   function playerName(i) { return names[i].trim() || 'Player ' + (i + 1); }
 
+  const SAVE_KEY = 'okey-scoresheet-state';
+
+  function saveState() {
+    try {
+      localStorage.setItem(SAVE_KEY, JSON.stringify({ names, rounds, cur, history }));
+    } catch (e) {}
+  }
+
+  function clearState() {
+    try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+  }
+
+  function restoreState() {
+    try {
+      const s = JSON.parse(localStorage.getItem(SAVE_KEY));
+      if (!s || !Array.isArray(s.rounds) || !s.rounds.length) return false;
+      names = s.names; rounds = s.rounds; cur = s.cur; history = s.history || [];
+      document.getElementById('setupScreen').style.display = 'none';
+      document.getElementById('gameScreen').style.display = 'flex';
+      renderAll();
+      return true;
+    } catch (e) { return false; }
+  }
+
   function totals() {
     const t = [0, 0, 0, 0];
     rounds.forEach(row => row.forEach((v, i) => { if (v !== null) t[i] += v; }));
@@ -168,6 +199,7 @@
   function resetGame() {
     if (!confirm('Start a new game? All scores will be lost.')) return;
     rounds = []; history = []; buf = ''; cur = { r: 0, p: 0 }; editingName = -1;
+    clearState();
     document.getElementById('gameScreen').style.display = 'none';
     document.getElementById('setupScreen').style.display = 'flex';
   }
@@ -262,6 +294,7 @@
     renderEntry();
     renderHistory();
     document.getElementById('undoBtn').classList.toggle('enabled', history.length > 0);
+    saveState();
   }
 
   function renderCards() {
@@ -399,6 +432,11 @@
 
   buildKeypad();
   buildChips();
+  restoreState();
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js'));
+  }
 </script>
 </body>
 </html>
